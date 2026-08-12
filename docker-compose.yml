@@ -1,0 +1,26 @@
+version: '3.8'
+
+# note: this image is for arm64, if you are using amd64, you need to use the image: apache/spark@sha256:786b96ed0058a0f1411475b218105f556ae4dabb2849c8dd23f4a701e94dd2ca
+services:
+  spark:
+    image: apache/spark@sha256:26e58aa05ab790fc4d8aa8ebf0a678a941438db3c0b04d5c458a73408ffeaa0b
+    platform: linux/arm64
+    hostname: spark
+    container_name: spark
+    # Passed as args to the image ENTRYPOINT (/opt/entrypoint.sh → exec "$@")
+    command: ["/opt/spark/bin/pyspark"]
+    stdin_open: true   # docker -i
+    tty: true          # docker -t (required for the PySpark REPL)
+    ports:
+      - 8888-8889:8888-8889
+      - "4040:4040"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    # Avoid restart loops for an interactive shell that exits on Ctrl-D
+    restart: "no"
